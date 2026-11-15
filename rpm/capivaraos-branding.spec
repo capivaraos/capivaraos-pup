@@ -1,40 +1,35 @@
-# capivaraos-branding — identidade visual do CapivaraOS Pup (Fedora, Xfce)
+# capivaraos-branding: visual identity of CapivaraOS Pup (Fedora, Xfce)
 #
-# Equivalente, para a spin Xfce, ao rpm/capivaraos-branding.spec da spin KDE
-# (../capivaraos-marsh-fedora/rpm/capivaraos-branding.spec): wallpapers,
-# ícones "Sobre o Sistema", tema Plymouth de boot, fundo do LightDM,
-# /etc/os-release, /etc/issue, avatar padrão, wallpaper padrão do Xfce.
+# Xfce counterpart of the KDE spin's capivaraos-branding.spec: "About" icons,
+# Plymouth boot theme, LightDM background, /etc/os-release, /etc/issue,
+# default avatar and default Xfce wallpaper.
 #
-# Diferenças principais em relação à versão KDE (por ser uma spin leve, sem
-# tema de terceiros tipo WhiteSur):
-#   - Sem pacotes de wallpaper "estilo Plasma" (o Xfce não tem esse
-#     mecanismo; os arquivos em /usr/share/backgrounds/capivaraos/ já
-#     aparecem no seletor de wallpaper do xfdesktop).
-#   - Tela de login: LightDM (lightdm-gtk-greeter), não SDDM.
-#   - Mantém o tema GTK/ícones padrão do Fedora Xfce (Greybird/Adwaita) —
-#     sem decoração de terceiros.
+# Main differences from the KDE version (a light spin, with no third-party
+# theme such as WhiteSur):
+#   - No Plasma-style wallpaper packages: Xfce has no such mechanism, and the
+#     files in /usr/share/backgrounds/capivaraos/ already show up in the
+#     xfdesktop wallpaper picker.
+#   - Login screen: LightDM (lightdm-gtk-greeter), not SDDM.
+#   - Keeps the default Fedora Xfce GTK and icon themes (Greybird/Adwaita),
+#     with no third-party decoration.
 
 Name:           capivaraos-branding
 Version:        2.0.1
-# Sufixo ".pup": as tres spins constroem um pacote com este MESMO Name e
-# compartilham ~/rpmbuild, entao sem ele duas spins na mesma Version-Release
-# geram nomes de arquivo identicos -- ja causou dois incidentes (dnf instalou
-# o RPM do Pup no lugar do Snout em junho; build do Pup consumiu sources da
-# Marsh em 21/07, BUG-30). Com o sufixo a colisao e impossivel por construcao.
+# The ".pup" suffix: all three spins build a package with this same Name and
+# share ~/rpmbuild, so without it two spins at the same Version-Release produce
+# identical file names. With the suffix a collision is impossible.
 #
-# Serie 2.x (Fedora 45): pre-releases no padrao Fedora
-# "0.N.alphaN.<dist>.pup" (0.1.alpha1, 0.2.alpha2, ...). O
-# "2.0.0-1.<dist>.pup" fica RESERVADO para o LANCAMENTO PUBLICO conjunto das
-# 3 spins (ver PROD-61). NEVRA 2.0.0-0.1.alpha1 < 2.0.0-1, entao o dnf nunca
-# atualiza "pra tras". Builds de dev saem rotulados "preview".
+# 2.x pre-releases follow the Fedora scheme "0.N.alphaN.<dist>.pup"
+# (0.1.alpha1, 0.2.alpha2, ...). NEVRA 2.0.0-0.1.alpha1 < 2.0.0-1, so dnf
+# never updates backwards. Development builds are labelled "preview".
 Release:        1%{?dist}.pup
-# Rotulo de pre-release (alphaN) no os-release/issue/issue.net/VARIANT. As
-# strings abaixo usam a condicional %%{?cos_label}: se o macro cos_label estiver
-# DEFINIDO, viram "Pup 2.0.0 (<valor>, preview)"; se NAO estiver (caso ATUAL,
-# RELEASE ESTAVEL do 2.0), viram "Pup 2.0.0" limpo. O fastfetch/Sobre leem o
-# os-release, entao o rotulo tem que casar com o nome da ISO. Para um build de
-# preview, defina o macro numa linha logo abaixo do Release (FORA de comentario:
-# o rpm processa a diretiva ATE em linha comentada), por ex.: %%global cos_label alphaN
+# Pre-release label (alphaN) in os-release, issue, issue.net and VARIANT. The
+# strings below use the conditional %%{?cos_label}: when the cos_label macro is
+# defined they read "Pup 2.0.0 (<value>, preview)"; otherwise "Pup 2.0.0".
+# fastfetch and About read os-release, so the label must match the ISO name.
+# For a preview build, define the macro on a line right below Release, outside
+# a comment (rpm processes the directive even in a commented line), e.g.:
+# %%global cos_label alphaN
 Summary:        Identidade visual, wallpapers e branding padrão do CapivaraOS Pup 2.0.0%{?cos_label: (preview)}
 
 License:        GPL-3.0-or-later AND LicenseRef-CapivaraOS-Trademark
@@ -44,25 +39,23 @@ BuildArch:      noarch
 Source0:        %{name}-%{version}.tar.gz
 
 BuildRequires:  ImageMagick
-# /usr/bin/convert ou /usr/bin/magick
+# /usr/bin/convert or /usr/bin/magick
 Requires:       plymouth
 Requires:       lightdm-gtk
-# libnotify: notify-send do aviso leve de nova versao (capivaraos-update-notify,
-# PROD-123). O timer/servico de usuario ficam neste pacote.
+# libnotify: notify-send for the new-version notice (capivaraos-update-notify).
+# Its user timer and service are in this package.
 Requires:       libnotify
-# Os wallpapers sairam daqui para o capivaraos-wallpapers (PROD-187), que tem
-# Version propria. Esta dependencia NAO e opcional: o DEFAULT_WP acima aponta
-# para /usr/share/backgrounds/capivaraos/, que agora e servido por la. Versao
-# FROUXA de proposito (>=, nao =) -- e o que permite este pacote subir de
-# versao sem arrastar as imagens junto.
+# The wallpapers come from capivaraos-wallpapers, which has its own Version.
+# This dependency is not optional: DEFAULT_WP (install section) points to
+# /usr/share/backgrounds/capivaraos/, which that package provides. The version
+# is deliberately loose (>=, not =) so this package can move to a new version
+# without the images.
 Requires:       capivaraos-wallpapers >= 2.0.0
 
-# NOTA CapivaraOS: NÃO declaramos "Conflicts: desktop-backgrounds-compat"
-# aqui. Esse pacote é Requires obrigatório de xfdesktop e de lightdm-gtk no
-# Fedora 44 (confirmado em build real) — conflitar com ele tornaria o
-# próprio ambiente Xfce não instalável junto com este pacote. Convivemos
-# com ele instalado (só os wallpapers padrão do Fedora) e sobrescrevemos
-# qual wallpaper fica ativo via %posttrans/skel, sem remover o pacote.
+# No "Conflicts: desktop-backgrounds-compat": xfdesktop and lightdm-gtk require
+# that package, so conflicting with it would make Xfce uninstallable alongside
+# this one. It stays installed (only Fedora's default wallpapers), and the
+# active wallpaper is set through posttrans and /etc/skel instead.
 
 %description
 Pacote de identidade visual do CapivaraOS Pup 2.0.0%{?cos_label: (preview)}: o conjunto de
@@ -81,7 +74,7 @@ set -e
 CONVERT=convert
 command -v convert >/dev/null 2>&1 || CONVERT=magick
 
-# ── 1. Ícones hicolor "capivaraos-logo" (apenas a capivara, sem texto) ──────
+# ── 1. hicolor icons "capivaraos-logo" (capybara only, no text) ───────────────
 mkdir -p build/icons
 for SIZE in 16 22 24 32 48 64 96 128 256 512; do
     mkdir -p "build/icons/hicolor/${SIZE}x${SIZE}/apps"
@@ -89,7 +82,7 @@ for SIZE in 16 22 24 32 48 64 96 128 256 512; do
         "build/icons/hicolor/${SIZE}x${SIZE}/apps/capivaraos-logo.png"
 done
 
-# ── 2. Ícones hicolor "capivaraos-full-logo" (capivara + texto "CapivaraOS") ─
+# ── 2. hicolor icons "capivaraos-full-logo" (capybara + "CapivaraOS") ─────────
 for SIZE in 16 22 24 32 48 64 96 128 256 512; do
     mkdir -p "build/icons/hicolor/${SIZE}x${SIZE}/apps"
     "$CONVERT" backgrounds/CapivaraOS_Logo.png -background none -gravity center \
@@ -97,54 +90,45 @@ for SIZE in 16 22 24 32 48 64 96 128 256 512; do
         "build/icons/hicolor/${SIZE}x${SIZE}/apps/capivaraos-full-logo.png"
 done
 
-# ── 3. Ícone branco para a área de trabalho ("Instalar CapivaraOS" etc) ─────
+# ── 3. White icon for desktop launchers ("Instalar CapivaraOS" etc.) ──────────
 mkdir -p build/pixmaps
 "$CONVERT" icons/capivaraos-logo.png -fill white -colorize 100% \
     -resize 256x256 build/pixmaps/capivaraos-white.png
 
-# ── 4. Avatar padrão (.face): capivara BRANCA sobre fundo AZUL-MARINHO ────────
-# Decisao da comunidade (2026-09-23, "de-green"): o avatar do usuario/greeter passa a
-# ser a capivara BRANCA sobre navy #1E2F4E (o azul-marinho da logo), igual ao
-# Marsh e ao Snout -- no lugar da capivara marrom sobre branco (vista na tela de
-# bloqueio/greeter LightDM). Exibido em circulo pelo greeter (o quadrado navy
-# preenche). Usamos o icone quadrado versionado icons/capivaraos-logo.png
-# (capivara sem texto, com alfa) e colorimos de branco preservando o alfa, sobre
-# quadrado navy -- NAO um -crop de coordenada fixa sobre a logo-mestre (nota 4b).
+# ── 4. Default avatar (.face): white capybara on navy ─────────────────────────
+# White capybara on navy #1E2F4E (the logo's navy), as in Marsh and Snout. The
+# greeter shows it in a circle, which the navy square fills. Built from the
+# versioned square icon icons/capivaraos-logo.png (no text, with alpha),
+# coloured white with the alpha kept, on a navy square: not a fixed-coordinate
+# -crop of the master logo (see 4b).
 "$CONVERT" icons/capivaraos-logo.png -colorspace sRGB -fill white -colorize 100% \
     -gravity center -background '#1E2F4E' -extent 900x900 -flatten \
     -resize 256x256 build/pixmaps/capivaraos-face.png
 
-# ── 4b. Logo quadrada (capivara, sem texto, fundo transparente) para o
-# branding do Cockpit/Anaconda WebUI (instalador gráfico da ISO live) ───────
-# O Cockpit (usado pelo instalador "Anaconda WebUI" do Fedora 44) escolhe a
-# pasta /usr/share/cockpit/branding/<ID> com base no ID= do /etc/os-release,
-# caindo para ID_LIKE= (no nosso caso "fedora") se não existir uma pasta com
-# o próprio ID. Sem este pacote, o instalador mostra a logo do Fedora.
+# ── 4b. Square logo (capybara head) for Cockpit / Anaconda WebUI ──────────────
+# Cockpit (used by Anaconda WebUI, the live ISO's graphical installer) picks
+# /usr/share/cockpit/branding/<ID> from ID= in /etc/os-release, falling back to
+# ID_LIKE= ("fedora" here) when no folder matches ID. Without this, the
+# installer shows the Fedora logo.
 #
-# Usa um recorte da CABEÇA da capivara (não o corpo inteiro, que é uma
-# silhueta larga ~2.5:1) -- dentro da caixa quadrada pequena do CSS
-# (".logo", 2rem x 2rem) uma silhueta larga "achata" para uma faixa fina,
-# ficando minúscula independente do quanto se reduza o padding. Um recorte
-# já aproximadamente quadrado da cabeça preenche a caixa corretamente.
+# It uses the capybara's head, not the whole body: the body is a wide ~2.5:1
+# silhouette that shrinks to a thin strip inside the CSS's small square box
+# (".logo", 2rem x 2rem), however much the padding is reduced. A roughly
+# square head crop fills the box.
 mkdir -p build/cockpit
-# A cabeça vem de icons/capivaraos-head.png (460x460, canvas quadrado, fundo
-# transparente), um asset versionado -- e NÃO de um -crop com coordenadas
-# fixas sobre a logo-mestre. Até a 1.0.0 isto era
-# "-crop 360x300+480+90 backgrounds/CapivaraOS_Logo.png", calibrado para a
-# logo antiga (capivara sentada, cabeça no centro-topo); na logo nova
-# (capivara andando, cabeça à esquerda) essas mesmas coordenadas recortam o
-# lombo do animal. Um recorte por coordenadas quebra em silêncio a cada troca
-# de arte, então a cabeça agora é um arquivo próprio.
+# The head comes from icons/capivaraos-head.png (460x460, square canvas,
+# transparent background), a versioned asset, not a fixed-coordinate -crop of
+# the master logo: such a crop breaks silently whenever the artwork changes.
 "$CONVERT" icons/capivaraos-head.png \
     -resize 256x256 build/cockpit/logo.png
 "$CONVERT" build/cockpit/logo.png -resize 32x32 build/cockpit/favicon.ico
 
-# ── 5. Logo BRANCA para o splash do Plymouth (boot/desligamento) ────────────
+# ── 5. White logo for the Plymouth splash (boot and shutdown) ─────────────────
 mkdir -p build/plymouth
 "$CONVERT" backgrounds/CapivaraOS_Logo.png -fill white -colorize 100% \
     -resize 320x320 build/plymouth/logo.png
 
-# Spinner branco (arco girando) exibido logo abaixo da logo no splash.
+# White spinner (rotating arc) shown just below the logo on the splash.
 mkdir -p build/plymouth/spinner
 "$CONVERT" -size 64x64 xc:none -stroke white -strokewidth 5 \
     -fill none -draw "stroke-linecap round arc 12,12 52,52 0,300" \
@@ -155,16 +139,13 @@ for i in $(seq 0 29); do
         -distort SRT ${ANG} +repage "build/plymouth/spinner/${i}.png"
 done
 
-# Prompt de senha do disco criptografado (LUKS), PRE-RENDERIZADO em PNG.
-# Por que PNG e nao texto no script: o pedido de senha roda no INITRAMFS, que
-# NAO embarca libpango/libcairo -- logo o Image.Text() do Plymouth nao desenha
-# texto nenhum ali (so imagens, como a logo e o spinner, aparecem). Com
-# Image.Text o prompt ficava invisivel e o boot PARECIA travado. Entao o texto
-# vem pronto em imagem. (BUG-45/BUG-46)
-# Texto em INGLES (so o splash): decisao de globalizacao da serie 2.x.
-# Fonte: resolve uma sans instalada; evita a variavel (caminho com [wght], que
-# atrapalha o ImageMagick) e cai p/ a Liberation (sempre presente); por fim,
-# sem -font, usa a default do proprio ImageMagick.
+# Password prompt for an encrypted disk (LUKS), pre-rendered as PNG. The prompt
+# runs in the initramfs, which ships no libpango/libcairo, so Plymouth's
+# Image.Text() draws nothing there (only images such as the logo and spinner
+# show up), and a text prompt is invisible: the boot looks frozen.
+# Font: pick an installed sans; skip the variable font (its path contains
+# [wght], which ImageMagick mishandles), fall back to Liberation (always
+# present), and finally to ImageMagick's own default with no -font.
 PWFONT=$(fc-match -f '%%{file}' sans-serif 2>/dev/null || true)
 case "$PWFONT" in *'['*|'') PWFONT= ;; esac
 [ -n "$PWFONT" ] && [ -f "$PWFONT" ] || PWFONT=/usr/share/fonts/liberation-sans-fonts/LiberationSans-Regular.ttf
@@ -174,14 +155,14 @@ PWFONTOPT=""
 "$CONVERT" -background none -fill white $PWFONTOPT -pointsize 26 \
     label:"Type password to unlock disk" \
     build/plymouth/password_prompt.png
-# Campo de senha: retangulo arredondado (borda translucida + leve preenchimento)
-# para deixar claro que ali se DIGITA a senha. As bolinhas aparecem dentro dele.
+# Password field: rounded rectangle (translucent border, light fill) so it
+# reads as a place to type. The bullets are drawn inside it.
 "$CONVERT" -size 360x48 xc:none \
     -stroke 'rgba(255,255,255,0.55)' -strokewidth 2 \
     -fill 'rgba(255,255,255,0.07)' \
     -draw "roundrectangle 1,1 358,46 12,12" \
     build/plymouth/password_field.png
-# Bolinha branca: o script desenha uma por caractere digitado da senha.
+# White bullet: the script draws one per typed character.
 "$CONVERT" -size 18x18 xc:none -fill white -draw "circle 9,9 9,2" \
     build/plymouth/bullet.png
 
@@ -195,7 +176,7 @@ install -m 0644 icons/capivaraos.png %{buildroot}%{_datadir}/pixmaps/capivaraos.
 install -m 0644 icons/capivaraos-logo.png %{buildroot}%{_datadir}/pixmaps/capivaraos-logo.png
 install -m 0644 build/pixmaps/capivaraos-white.png %{buildroot}%{_datadir}/pixmaps/capivaraos-white.png
 
-# ── Icones hicolor ───────────────────────────────────────────────────────────
+# ── hicolor icons ─────────────────────────────────────────────────────────────
 for SIZE in 16 22 24 32 48 64 96 128 256 512; do
     install -d %{buildroot}%{_datadir}/icons/hicolor/${SIZE}x${SIZE}/apps
     install -m 0644 "build/icons/hicolor/${SIZE}x${SIZE}/apps/capivaraos-logo.png" \
@@ -204,7 +185,7 @@ for SIZE in 16 22 24 32 48 64 96 128 256 512; do
         %{buildroot}%{_datadir}/icons/hicolor/${SIZE}x${SIZE}/apps/
 done
 
-# ── Tema Plymouth ────────────────────────────────────────────────────────────
+# ── Plymouth theme ────────────────────────────────────────────────────────────
 install -d %{buildroot}%{_datadir}/plymouth/themes/capivaraos
 install -m 0644 build/plymouth/logo.png \
     %{buildroot}%{_datadir}/plymouth/themes/capivaraos/logo.png
@@ -234,14 +215,14 @@ cat > %{buildroot}%{_datadir}/plymouth/themes/capivaraos/capivaraos.script << 'E
 Window.SetBackgroundTopColor(0.07, 0.09, 0.13);
 Window.SetBackgroundBottomColor(0.07, 0.09, 0.13);
 
-# ── Logo branca (acima do spinner) ──────────────────────────────────────────
+# ── White logo (above the spinner) ────────────────────────────────────────────
 logo.image = Image("logo.png");
 logo.sprite = Sprite(logo.image);
 logo.x = Window.GetWidth() / 2 - logo.image.GetWidth() / 2;
 logo.y = Window.GetHeight() / 2 - logo.image.GetHeight() / 2 - 80;
 logo.sprite.SetPosition(logo.x, logo.y, 1);
 
-# ── Spinner (arco branco girando, logo abaixo da logo) ──────────────────────
+# ── Spinner (rotating white arc, just below the logo) ─────────────────────────
 spinner_frame_count = 30;
 for (i = 0; i < spinner_frame_count; i++)
     spinner_image[i] = Image("spinner/" + i + ".png");
@@ -251,7 +232,7 @@ spinner.cx = Window.GetWidth() / 2;
 spinner.cy = logo.y + logo.image.GetHeight() + 50;
 spinner.frame = 0;
 
-# ── Mensagem (abaixo do spinner) ────────────────────────────────────────────
+# ── Message (below the spinner) ───────────────────────────────────────────────
 is_updates = (Plymouth.GetMode() == "updates" || Plymouth.GetMode() == "system-upgrade");
 
 if (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot") {
@@ -297,42 +278,41 @@ fun refresh_callback() {
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 
-# ── Campo de senha do disco criptografado (LUKS) ────────────────────────────
-# Sem SetDisplayPasswordFunction, com LUKS o Plymouth nao desenha campo nenhum e
-# o boot PARECE travado (o prompt so aparece em texto, via ESC).
-# IMPORTANTE: este callback roda no INITRAMFS, que NAO tem libpango/libcairo ->
-# Image.Text() NAO renderiza texto ali (fica invisivel). Por isso prompt, campo
-# e bolinha sao PNGs pre-renderizados no %build, desenhados como imagem --
-# exatamente como a logo e o spinner, que aparecem normalmente.
-# UX: enquanto o usuario digita NAO ha carregamento, entao ESCONDEMOS o spinner
-# e mostramos um campo ("Type password to unlock disk" + 1 bolinha/caractere).
-# O spinner e a mensagem "Starting CapivaraOS" voltam quando a senha e aceita
-# (display_normal) -- ai sim o sistema comeca a carregar. (BUG-46)
+# ── Encrypted disk (LUKS) password field ──────────────────────────────────────
+# Without SetDisplayPasswordFunction, Plymouth draws no field for LUKS and the
+# boot looks frozen (the prompt only shows as text, through ESC).
+# This callback runs in the initramfs, which has no libpango/libcairo, so
+# Image.Text() renders nothing there. The prompt, field and bullets are PNGs
+# pre-rendered at build time and drawn as images, like the logo and spinner.
+# While the user types nothing is loading, so the spinner is hidden and a
+# field is shown ("Type password to unlock disk" + one bullet per character).
+# The spinner and the "Starting CapivaraOS" message come back once the
+# password is accepted (display_normal).
 pw_prompt.image = Image("password_prompt.png");
 pw_field.image  = Image("password_field.png");
 pw_bullet.image = Image("bullet.png");
-pw_bullet_gap = 10;   # espaco horizontal entre bolinhas
-pw_bullet_max = 64;   # teto de bolinhas desenhadas
+pw_bullet_gap = 10;   # horizontal gap between bullets
+pw_bullet_max = 64;   # maximum number of bullets drawn
 
 fun display_password_callback(prompt_string, bullets) {
-    # esconde o estado "normal": aqui so se digita, nada carrega
+    # hide the normal state: the user is typing, nothing is loading
     message.sprite.SetOpacity(0);
     spinner.sprite.SetOpacity(0);
 
-    # Texto "Type password to unlock disk" (acima do campo)
+    # "Type password to unlock disk" text (above the field)
     if (!pw_prompt.sprite) pw_prompt.sprite = Sprite(pw_prompt.image);
     pw_prompt.sprite.SetPosition(Window.GetWidth() / 2 - pw_prompt.image.GetWidth() / 2,
                                  spinner.cy - 36, 10);
     pw_prompt.sprite.SetOpacity(1);
 
-    # Campo (retangulo arredondado)
+    # Field (rounded rectangle)
     if (!pw_field.sprite) pw_field.sprite = Sprite(pw_field.image);
     field_top = spinner.cy + 6;
     pw_field.sprite.SetPosition(Window.GetWidth() / 2 - pw_field.image.GetWidth() / 2,
                                 field_top, 9);
     pw_field.sprite.SetOpacity(1);
 
-    # Uma bolinha por caractere, centralizadas dentro do campo
+    # One bullet per character, centred inside the field
     bw = pw_bullet.image.GetWidth();
     total = bullets * bw + (bullets - 1) * pw_bullet_gap;
     if (bullets < 1) total = 0;
@@ -343,14 +323,14 @@ fun display_password_callback(prompt_string, bullets) {
         pw_bullet[i].sprite.SetPosition(start_x + i * (bw + pw_bullet_gap), by, 11);
         pw_bullet[i].sprite.SetOpacity(1);
     }
-    # esconde as bolinhas que sobraram (quando o usuario apaga caracteres)
+    # hide leftover bullets (when the user deletes characters)
     for (i = bullets; i < pw_bullet_max; i++)
         if (pw_bullet[i].sprite) pw_bullet[i].sprite.SetOpacity(0);
 }
 Plymouth.SetDisplayPasswordFunction(display_password_callback);
 
 fun display_normal_callback() {
-    # senha aceita: volta a mensagem e o spinner (agora sim carregando)
+    # password accepted: bring back the message and spinner (now loading)
     message.sprite.SetOpacity(1);
     spinner.sprite.SetOpacity(1);
     if (pw_prompt.sprite) pw_prompt.sprite.SetOpacity(0);
@@ -361,23 +341,26 @@ fun display_normal_callback() {
 Plymouth.SetDisplayNormalFunction(display_normal_callback);
 EOF
 
-# NOTA CapivaraOS: /etc/os-release e /etc/issue/.issue.net NAO sao gerados
-# aqui (em %{buildroot}). Esses caminhos pertencem a fedora-release-common e
-# tê-los em %files causa "conflito de arquivo" no dnf durante a transação de
-# instalação. Em vez disso, são escritos no sistema instalado em
-# %posttrans (ver abaixo), que roda depois de toda a transação e garante que
-# nosso conteúdo prevaleça.
+# /etc/os-release, /etc/issue and /etc/issue.net are not created in the
+# buildroot: fedora-release-common owns those paths, and listing them in the
+# files section makes dnf report a file conflict during install. posttrans
+# (below) writes them on the installed system after the whole transaction, so
+# this content wins.
 
-# ── /etc/skel: wallpaper padrão do Xfce ─────────────────────────────────────
+# ── /etc/skel: default Xfce wallpaper ─────────────────────────────────────────
+# Only xfce4-desktop.xml goes into /etc/skel. The live-session hook in
+# kickstart/capivaraos-post-branding.ks writes xfce4-screensaver.xml,
+# xfce4-power-manager.xml and xfce4-session.xml for liveuser and skips any that
+# already exists; shipping one of them here overrides the hook for that file.
 install -d %{buildroot}%{_sysconfdir}/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 install -m 0644 skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml \
     %{buildroot}%{_sysconfdir}/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
 
-# ── Avatar padrão (.face) para novos usuários ────────────────────────────────
+# ── Default avatar (.face) for new users ──────────────────────────────────────
 install -m 0644 build/pixmaps/capivaraos-face.png %{buildroot}%{_sysconfdir}/skel/.face
 ln -sf .face %{buildroot}%{_sysconfdir}/skel/.face.icon
 
-# ── Branding do Cockpit (Anaconda WebUI) ────────────────────────────────────
+# ── Cockpit branding (Anaconda WebUI) ─────────────────────────────────────────
 install -d %{buildroot}%{_datadir}/cockpit/branding/capivaraos
 install -m 0644 build/cockpit/logo.png %{buildroot}%{_datadir}/cockpit/branding/capivaraos/logo.png
 install -m 0644 build/cockpit/logo.png %{buildroot}%{_datadir}/cockpit/branding/capivaraos/apple-touch-icon.png
@@ -397,16 +380,15 @@ cat > %{buildroot}%{_datadir}/cockpit/branding/capivaraos/branding.css << 'EOF'
 }
 
 .anaconda {
-    /* Paleta da marca CapivaraOS (verde) */
+    /* CapivaraOS brand palette (green) */
     --brand-default-light: #66bb6a;
     --brand-default: #2e7d32;
     --brand-default-dark: #1b5e20;
 
     .logo {
         background-image: url("logo.png");
-        /* O padrão do Cockpit (index.css) é 2rem x 2rem -- aumentamos para
-           ficar visualmente do mesmo tamanho do texto do título ao lado
-           (pedido explícito: logo pequena demais comparada à fonte). */
+        /* Cockpit's default (index.css) is 2rem x 2rem; enlarged to match
+           the size of the title text next to it. */
         width: 2.5rem;
         height: 2.5rem;
     }
@@ -422,28 +404,26 @@ cat > %{buildroot}%{_datadir}/cockpit/branding/capivaraos/branding.css << 'EOF'
     --pf-t--global--color--brand--hover: var(--brand-default);
 }
 
-/* Esconde o bloco de feedback/QR da tela final do instalador. O anaconda-webui
- * (src/components/installation/Feedback.jsx) renderiza um QR + link FIXO para
- * https://discussion.fedoraproject.org/tag/anaconda -- nao ha configuracao para
- * trocar a URL sem patchar o pacote. Como somos um remix, mandamos o usuario
- * para a NOSSA pesquisa numa superficie propria (boas-vindas / COS Dev Center),
- * nao para o Ask Fedora. O container do componente e .feedback-section. */
+/* Hide the feedback/QR block on the installer's final screen. anaconda-webui
+ * (src/components/installation/Feedback.jsx) renders a QR code and a fixed
+ * link to https://discussion.fedoraproject.org/tag/anaconda, which is not the
+ * place for this remix's users, and the URL cannot be changed without
+ * patching the package. The component's container is .feedback-section. */
 .feedback-section {
     display: none !important;
 }
 EOF
 
-# ── Script de aplicação do wallpaper no primeiro login (xfdesktop cria as
-# propriedades "backdrop/screen0/monitor<NOME-REAL>/..." em tempo de
-# execução, com o nome real do monitor detectado via RandR — que não
-# conhecemos em tempo de build. O xfce4-desktop.xml em /etc/skel cobre o
-# caso comum "monitor0", e este script cobre qualquer outro nome de monitor
-# sobrescrevendo TODAS as propriedades "image-path"/"last-image" já criadas
-# pelo xfdesktop, análogo ao capivaraos-set-wallpaper da spin KDE) ──────────
+# ── First-login wallpaper script ──────────────────────────────────────────────
+# xfdesktop creates "backdrop/screen0/monitor<REAL-NAME>/..." at run time, using
+# the monitor name it detects through RandR, which is unknown at build time.
+# The xfce4-desktop.xml in /etc/skel covers the common "monitor0" case; this
+# script covers any other monitor name by overwriting every
+# "image-path"/"last-image" property xfdesktop has already created.
 install -d %{buildroot}%{_bindir}
 cat > %{buildroot}%{_bindir}/capivaraos-set-wallpaper << EOF
 #!/bin/bash
-# Log próprio para depuração (visível mesmo sem journal de sessão gráfica).
+# Own log for debugging (visible even without a graphical-session journal).
 LOG="\$HOME/.config/.capivaraos-wallpaper.log"
 MARKER="\$HOME/.config/.capivaraos-wallpaper-applied"
 mkdir -p "\$HOME/.config"
@@ -453,9 +433,8 @@ echo "== \$(date) =="
 
 WP="${DEFAULT_WP}"
 STYLE=3
-# Estilo 3 = "Esticado" (Stretched). Pedido explícito: o estilo anterior
-# (5 = "Ampliado"/Zoomed) cortava a imagem; Esticado preenche a tela sem
-# recortar.
+# Style 3 = Stretched: fills the screen without cropping (5, Zoomed, crops the
+# image).
 
 for i in \$(seq 1 40); do
     pgrep -x xfdesktop >/dev/null 2>&1 && break
@@ -469,30 +448,27 @@ if ! command -v xfconf-query >/dev/null 2>&1; then
     exit 1
 fi
 
-# Sem esta propriedade, o xfdesktop roda sua rotina de "migração" de config
-# no primeiro start de um perfil e SOBRESCREVE last-image/image-path com o
-# padrão compilado do Fedora. Já vem definida em /etc/skel; isto é só uma
-# segunda camada de segurança caso o skel não tenha sido aplicado.
+# Without this property, xfdesktop runs its config "migration" on a profile's
+# first start and overwrites last-image/image-path with Fedora's built-in
+# default. /etc/skel already sets it; this is a second layer in case skel was
+# not applied.
 xfconf-query -c xfce4-desktop -p /last-settings-migration-version -n -t uint -s 1 2>>"\$LOG" || \\
 xfconf-query -c xfce4-desktop -p /last-settings-migration-version -s 1 2>>"\$LOG"
 
-# BUG CORRIGIDO: o nome do "monitor" usado pelo xfdesktop para renderizar de
-# fato varia MUITO por ambiente -- nome numerico "0" em alguns, "Virtual-1" em
-# GNOME Boxes/QXL, "eDP-1"/"HDMI-1" em hardware real. Detectamos os monitores
-# conectados via /sys/class/drm (sysfs), que NAO depende do xrandr -- o xrandr
-# nao esta instalado na imagem (causa raiz do BUG-35: sem ele a versao anterior
-# nunca descobria o monitor ativo) e, mesmo instalado, nao funciona cedo no
-# login. Tratamos: os monitores que ja existem no xfconf + os do sysfs + "0"
-# como fallback. (O fallback e "0", NAO "monitor0": o prefixo 'monitor' e
-# concatenado abaixo; a versao anterior usava "monitor0" aqui e gerava o no
-# lixo 'monitormonitor0'.)
+# The monitor name xfdesktop renders with varies by environment: "0" on some,
+# "Virtual-1" on GNOME Boxes/QXL, "eDP-1"/"HDMI-1" on real hardware.
+# Connected monitors are read from /sys/class/drm (sysfs), which does not
+# depend on xrandr: xrandr is not installed in the image and, even when it is,
+# does not work early in the login. Handled: the monitors already in xfconf,
+# those from sysfs, and "0" as a fallback ("0", not "monitor0": the
+# "monitor" prefix is added below).
 EXISTING_MONITORS="\$(xfconf-query -c xfce4-desktop -l 2>/dev/null | sed -n 's#^/backdrop/screen0/monitor\\([^/]*\\)/.*#\\1#p' | sort -u)"
 DRM_MONITORS=""
 for st in /sys/class/drm/*/status; do
     [ -f "\$st" ] || continue
     [ "\$(cat "\$st" 2>/dev/null)" = "connected" ] || continue
-    # basename do diretorio e "cardN-<CONNECTOR>", ex.: card0-Virtual-1;
-    # removemos o prefixo "cardN-" para ficar com o nome do connector.
+    # The directory basename is "cardN-<CONNECTOR>", e.g. card0-Virtual-1;
+    # strip the "cardN-" prefix to get the connector name.
     conn="\$(basename "\$(dirname "\$st")")"
     DRM_MONITORS="\$DRM_MONITORS \${conn#*-}"
 done
@@ -505,8 +481,8 @@ NEED_RESTART=0
 for MON in \$ALL_MONITORS; do
     [ -z "\$MON" ] && continue
 
-    # Corrige qualquer last-image/image-path JÁ EXISTENTE (com ou sem
-    # "workspace0") que não seja a nossa.
+    # Fix any existing last-image/image-path (with or without "workspace0")
+    # that is not ours.
     for SUFFIX in workspace0/last-image workspace0/image-path last-image image-path; do
         PROP="/backdrop/screen0/monitor\${MON}/\${SUFFIX}"
         CUR="\$(xfconf-query -c xfce4-desktop -p "\$PROP" 2>/dev/null)"
@@ -517,8 +493,8 @@ for MON in \$ALL_MONITORS; do
         fi
     done
 
-    # Garante que workspace0/last-image e workspace0/image-path existam
-    # mesmo que o xfdesktop ainda não os tenha criado para este monitor.
+    # Make sure workspace0/last-image and workspace0/image-path exist even if
+    # xfdesktop has not created them for this monitor yet.
     for SUFFIX in workspace0/last-image workspace0/image-path; do
         PROP="/backdrop/screen0/monitor\${MON}/\${SUFFIX}"
         CUR="\$(xfconf-query -c xfce4-desktop -p "\$PROP" 2>/dev/null)"
@@ -528,7 +504,7 @@ for MON in \$ALL_MONITORS; do
         fi
     done
 
-    # Força o estilo "Esticado" em todo monitor que estamos gerenciando.
+    # Force the Stretched style on every monitor handled here.
     STYLE_PROP="/backdrop/screen0/monitor\${MON}/workspace0/image-style"
     CUR_STYLE="\$(xfconf-query -c xfce4-desktop -p "\$STYLE_PROP" 2>/dev/null)"
     if [ "\$CUR_STYLE" != "\$STYLE" ]; then
@@ -540,11 +516,10 @@ for MON in \$ALL_MONITORS; do
 done
 
 if [ "\$NEED_RESTART" = "1" ]; then
-    # "xfdesktop --reload" e SIGHUP nem sempre forçam o xfdesktop a reler o
-    # backdrop visualmente. Matamos e religamos o processo -- ele relê os
-    # valores (já corretos) do xfconf ao subir de novo. Só chega aqui se
-    # algo realmente precisava ser corrigido, então o "flash" preto só
-    # ocorre quando há mudança de fato.
+    # "xfdesktop --reload" and SIGHUP do not always make xfdesktop redraw the
+    # backdrop. Kill and restart it: it rereads the (now correct) xfconf values
+    # on start. This only runs when something needed fixing, so the black
+    # flash happens only on a real change.
     echo "reiniciando xfdesktop para aplicar o wallpaper"
     pkill -x xfdesktop >/dev/null 2>&1 || true
     for i in \$(seq 1 10); do
@@ -575,28 +550,27 @@ X-GNOME-Autostart-Phase=Applications
 OnlyShowIn=XFCE;
 EOF
 
-# ── Wallpaper no PRIMEIRO frame, sem flash (BUG-35) ─────────────────────────
-# O autostart acima corrige o wallpaper DEPOIS que o xfdesktop já desenhou (com
-# o image-style do monitor real ainda "Nenhuma", ele nao desenha imagem nenhuma
-# no 1o frame -> aparece fundo liso por ~3s ate o script setar e reiniciar).
-# Este hook roda no INICIO da sessao XFCE, ANTES do xfce4-session lancar o
-# xfdesktop (o startxfce4 fonteia /etc/xdg/xfce4/xinitrc.d/* antes de subir a
-# sessao). Ele grava o xfce4-desktop.xml do usuario com o NOME REAL do(s)
-# monitor(es) detectado(s) via sysfs, ja com image-style=3 (Esticado) e o nosso
-# last-image -> o xfdesktop ja nasce mostrando o fundo certo, sem flash nem
-# restart, e sem depender do xfconfd/D-Bus ainda estarem no ar (escrevemos o
-# arquivo direto, antes do xfconfd subir e le-lo).
+# ── Wallpaper on the first frame, without a flash ─────────────────────────────
+# The autostart above fixes the wallpaper after xfdesktop has drawn: while the
+# real monitor's image-style is still "None", the first frame shows a plain
+# background for ~3s until the script sets it and restarts xfdesktop.
+# This hook runs at the start of the Xfce session, before xfce4-session
+# launches xfdesktop (startxfce4 sources /etc/xdg/xfce4/xinitrc.d/* first). It
+# writes the user's xfce4-desktop.xml with the real name of each monitor found
+# through sysfs, already with image-style=3 (Stretched) and our last-image, so
+# xfdesktop starts on the right background, with no flash or restart and no
+# need for xfconfd or D-Bus (the file is written before xfconfd reads it).
 install -d %{buildroot}%{_sysconfdir}/xdg/xfce4/xinitrc.d
 cat > %{buildroot}%{_sysconfdir}/xdg/xfce4/xinitrc.d/50-capivaraos-wallpaper.sh << 'EOF'
 #!/bin/sh
-# Gera o backdrop do xfdesktop para os monitores conectados ANTES do xfdesktop
-# subir, para o wallpaper CapivaraOS aparecer ja no primeiro frame. Ver
-# capivaraos-branding.spec (BUG-35).
+# Writes the xfdesktop backdrop for the connected monitors before xfdesktop
+# starts, so the CapivaraOS wallpaper shows on the first frame. See
+# capivaraos-branding.spec.
 WP=/usr/share/backgrounds/capivaraos/capivaraos-wp-rio.png
 CFG="$HOME/.config/xfce4/xfconf/xfce-perchannel-xml"
 XML="$CFG/xfce4-desktop.xml"
 
-# Nao mexer se o usuario ja tem o wallpaper aplicado (respeita escolha futura).
+# Leave it alone once the wallpaper has been applied (respects a later choice).
 [ -f "$HOME/.config/.capivaraos-wallpaper-applied" ] && exit 0
 [ -f "$WP" ] || exit 0
 
@@ -623,7 +597,7 @@ mkdir -p "$CFG"
     echo '        </property>'
     echo '      </property>'
   done
-  # Fallback: se nada foi detectado no sysfs, ao menos cobre "monitor0".
+  # Fallback: if sysfs found nothing, cover at least "monitor0".
   if [ "$_any" = 0 ]; then
     echo '      <property name="monitor0" type="empty">'
     echo '        <property name="workspace0" type="empty">'
@@ -641,16 +615,15 @@ mkdir -p "$CFG"
 EOF
 chmod 0755 %{buildroot}%{_sysconfdir}/xdg/xfce4/xinitrc.d/50-capivaraos-wallpaper.sh
 
-# ── Perfil do Anaconda: faz o instalador reconhecer o CapivaraOS (BUG-38) ────
-# O Anaconda casa o perfil de instalacao pelo os_id do /etc/os-release. Como o
-# nosso ID e "capivaraos" (nao "fedora"), NENHUM perfil casava e o instalador
-# caia no default de /etc/anaconda/anaconda.conf, que define efi_dir=default.
-# Em UEFI isso faz o gen_grub_cfgstub tentar gravar o stub em
-# /boot/efi/EFI/default (inexistente -- shim/grub2-efi instalam em /EFI/fedora)
-# -> "gen_grub_cfgstub script failed" e a instalacao FALHA no passo do
-# bootloader. So aparece em UEFI real; em VM no modo BIOS/legacy o caminho EFI
-# nem roda (por isso nao pegamos antes). Herdando base_profile=fedora, o
-# CapivaraOS reusa efi_dir=fedora, esquema BTRFS e demais ajustes do Fedora.
+# ── Anaconda profile: make the installer recognise CapivaraOS ─────────────────
+# Anaconda matches the install profile on os_id from /etc/os-release. With ID
+# "capivaraos" no profile matches, and the installer falls back to
+# /etc/anaconda/anaconda.conf, which sets efi_dir=default. On UEFI,
+# gen_grub_cfgstub then writes the stub to /boot/efi/EFI/default, which does
+# not exist (shim/grub2-efi install to /EFI/fedora), and the install fails at
+# the bootloader step with "gen_grub_cfgstub script failed". BIOS/legacy boots
+# never take the EFI path. With base_profile=fedora, CapivaraOS reuses
+# efi_dir=fedora, the BTRFS scheme and Fedora's other settings.
 install -d %{buildroot}%{_sysconfdir}/anaconda/profile.d
 cat > %{buildroot}%{_sysconfdir}/anaconda/profile.d/capivaraos.conf << 'EOF'
 [Profile]
@@ -661,25 +634,26 @@ base_profile = fedora
 os_id = capivaraos
 EOF
 
-# ── Snapshots pré-upgrade: config 'root' do snapper criada no 1o boot ────────
-# O capivaraos-upgrade (PROD-121) só tira snapshot automático antes do upgrade
-# in-place se a raiz for btrfs E existir uma config 'root' do snapper. O pacote
-# snapper (ver %packages do kickstart) não cria essa config sozinho, e o
-# instalador do Xfce (Anaconda) não a configura. Então um oneshot de 1o boot a
-# cria no sistema INSTALADO (na live a raiz não é btrfs -> o script sai sem
-# fazer nada). ConditionPathExists=!... faz o systemd pular depois de criada.
+# ── Pre-upgrade snapshots: snapper 'root' config created on first boot ────────
+# capivaraos-upgrade only takes an automatic snapshot before an in-place
+# upgrade if the root is btrfs and a snapper 'root' config exists. The snapper
+# package (in the kickstart's package list) does not create that config, and
+# the Xfce installer (Anaconda) does not set it up, so a first-boot oneshot
+# creates it on the installed system (on the live system the root is not
+# btrfs and the script exits without doing anything). ConditionPathExists=!...
+# makes systemd skip it once the config exists.
 install -d %{buildroot}%{_libexecdir}/capivaraos
 cat > %{buildroot}%{_libexecdir}/capivaraos/snapper-firstboot << 'EOF'
 #!/bin/bash
-# Cria a config 'root' do snapper se a raiz for btrfs e ainda não existir.
-# Idempotente; pensado para rodar uma vez no 1o boot do sistema instalado.
+# Create the snapper 'root' config if the root is btrfs and it does not exist
+# yet. Idempotent; meant to run once, on the installed system's first boot.
 set -e
 [ "$(findmnt -no FSTYPE /)" = btrfs ] || exit 0
 command -v snapper >/dev/null 2>&1 || exit 0
 snapper list-configs 2>/dev/null | grep -qw root && exit 0
 snapper -c root create-config /
-# Limites conservadores: sem timeline automática (não encher o disco); mantém
-# os snapshots numerados (os pré/pós de transação e o do capivaraos-upgrade).
+# Conservative limits: no automatic timeline (do not fill the disk); keep the
+# numbered snapshots (pre/post transaction and capivaraos-upgrade's).
 snapper -c root set-config TIMELINE_CREATE=no NUMBER_CLEANUP=yes NUMBER_LIMIT=10 NUMBER_LIMIT_IMPORTANT=10 || true
 systemctl enable --now snapper-cleanup.timer >/dev/null 2>&1 || true
 EOF
@@ -690,7 +664,7 @@ cat > %{buildroot}%{_unitdir}/capivaraos-snapper-setup.service << 'EOF'
 [Unit]
 Description=CapivaraOS: cria a configuracao snapper 'root' no 1o boot (btrfs)
 Documentation=https://capivaraos.org
-# Pula assim que a config existir (nada de stamp); e so em raiz btrfs.
+# Skipped once the config exists (no stamp file); btrfs root only.
 ConditionPathExists=!/etc/snapper/configs/root
 After=local-fs.target
 Before=multi-user.target
@@ -704,10 +678,10 @@ ExecStart=/usr/libexec/capivaraos/snapper-firstboot
 WantedBy=multi-user.target
 EOF
 
-# ── Aviso leve de "nova versao" (PROD-123): script + timer/servico de usuario ─
-# O Xfce nao tem GNOME Software; este e o nosso aviso proprio e leve. Roda por um
-# timer de USUARIO (systemd --user), sem daemon persistente. E no-op enquanto o
-# capivaraos-upgrade nao estiver instalado (pre-lancamento).
+# ── Lightweight "new version" notice: script plus user timer and service ──────
+# Xfce has no GNOME Software, so this is a lightweight notice of our own. It
+# runs from a user timer (systemd --user), with no persistent daemon, and does
+# nothing while capivaraos-upgrade is not installed.
 install -Dm0755 update-notify/update-notify \
     %{buildroot}%{_libexecdir}/capivaraos/update-notify
 install -Dm0644 update-notify/capivaraos-update-notify.service \
@@ -715,14 +689,14 @@ install -Dm0644 update-notify/capivaraos-update-notify.service \
 install -Dm0644 update-notify/capivaraos-update-notify.timer \
     %{buildroot}%{_userunitdir}/capivaraos-update-notify.timer
 
-# ── Logo próprio do fastfetch (FEAT-137 [Pup] / FEAT-50) ──────────────────────
-# O fastfetch mostra o logo ASCII do Fedora (escolhido por ID_LIKE do os-release).
-# Trocamos pela cabeça de capivara da marca + "CapivaraOS" em verde. A arte vai
-# em /usr/share/capivaraos/fastfetch/ e o config.jsonc (logo + a lista de modulos
-# padrao declarada explicitamente -- senao o fastfetch 2.69 mostra SO o logo)
-# em /etc/skel E /etc/xdg -- este ultimo p/ valer na sessao LIVE
-# (fastfetch le XDG_CONFIG_DIRS=/etc/xdg). Sem auto-run (terminal limpo, decisão
-# da comunidade): o logo só aparece ao rodar `fastfetch`. Portado do Marsh (FEAT-136).
+# ── fastfetch logo ────────────────────────────────────────────────────────────
+# fastfetch shows Fedora's ASCII logo (picked by ID_LIKE in os-release); this
+# replaces it with the brand's capybara head and "CapivaraOS" in green. The art
+# goes in /usr/share/capivaraos/fastfetch/, and config.jsonc (the logo plus the
+# default module list, declared explicitly, or fastfetch 2.69 shows only the
+# logo) goes in /etc/skel and /etc/xdg, the latter for the live session
+# (fastfetch reads XDG_CONFIG_DIRS=/etc/xdg). There is no auto-run: the logo
+# only shows when `fastfetch` is run.
 install -d %{buildroot}%{_datadir}/capivaraos/fastfetch
 install -m 0644 fastfetch/capivara.txt %{buildroot}%{_datadir}/capivaraos/fastfetch/capivara.txt
 for FDIR in %{buildroot}%{_sysconfdir}/skel/.config %{buildroot}%{_sysconfdir}/xdg; do
@@ -730,18 +704,17 @@ for FDIR in %{buildroot}%{_sysconfdir}/skel/.config %{buildroot}%{_sysconfdir}/x
     install -m 0644 fastfetch/config.jsonc "$FDIR/fastfetch/config.jsonc"
 done
 
-# ── Hostname da marca: nao deixar o NetworkManager sobrescrever ───────────────
-# O sistema instalado nascia "localhost-live" (nome herdado da sessao live)
-# porque o NetworkManager, no hostname-mode=default, transient, poe o hostname
-# a partir do lease DHCP / do transient quando /etc/hostname (static) esta vazio.
-# E bug do NM, nao do desktop -- vale igual no Xfce. Fix: hostname-mode=none ->
-# o NM nao mexe no hostname, e o capivaraos (de DEFAULT_HOSTNAME no os-release)
-# prevalece. O dir conf.d pertence ao pacote NetworkManager (sempre presente),
-# entao empacotamos so o arquivo, nao o %dir.
+# ── Brand hostname: keep NetworkManager from overwriting it ───────────────────
+# With hostname-mode=default, NetworkManager sets a transient hostname from the
+# DHCP lease when the static /etc/hostname is empty, which leaves the installed
+# system named "localhost-live". hostname-mode=none leaves the hostname alone,
+# so capivaraos (DEFAULT_HOSTNAME in os-release) applies. The conf.d directory
+# belongs to NetworkManager (always installed), so only the file is packaged,
+# not the directory.
 install -d %{buildroot}%{_sysconfdir}/NetworkManager/conf.d
 cat > %{buildroot}%{_sysconfdir}/NetworkManager/conf.d/00-capivaraos-hostname.conf << 'EOF'
-# CapivaraOS: nao deixar o NetworkManager sobrescrever o hostname da marca
-# (capivaraos, de DEFAULT_HOSTNAME no os-release) com o nome do lease DHCP.
+# CapivaraOS: keep NetworkManager from overwriting the brand hostname
+# (capivaraos, from DEFAULT_HOSTNAME in os-release) with the DHCP lease name.
 [main]
 hostname-mode=none
 EOF
