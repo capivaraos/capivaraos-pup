@@ -94,4 +94,52 @@ if [ -f /usr/share/applications/liveinst.desktop ]; then
         echo 'Icon=/usr/share/pixmaps/capivaraos-white.png' >> /usr/share/applications/liveinst.desktop
 fi
 
+# ── Live session: no screen lock ──────────────────────────────────────────────
+# liveuser has an empty password. livesys-xfce only turns off the old
+# xscreensaver (~/.xscreensaver); Pup ships xfce4-screensaver.
+#
+# livesys sources /var/lib/livesys/livesys-session-extra (its hook for derived
+# spins) only on a live boot (rd.live.image), once, as root, after livesys-xfce
+# and before it hands the live user's home over to liveuser. The hook returns
+# at once unless it runs from live media, and writes only to that home, so the
+# installed system keeps the normal locker. It is sourced into livesys-main:
+# no "exit", and the variable is unset at the end.
+install -d -m 0755 /var/lib/livesys
+cat > /var/lib/livesys/livesys-session-extra << 'EXTRAEOF'
+# CapivaraOS: turn off the screen locker for liveuser.
+# Written by kickstart/capivaraos-post-branding.ks.
+[ -d /run/rootfsbase ] || [ -b /dev/mapper/live-base ] || return 0
+capivaraos_xfconf=~liveuser/.config/xfce4/xfconf/xfce-perchannel-xml
+mkdir -p "$capivaraos_xfconf"
+[ -e "$capivaraos_xfconf/xfce4-screensaver.xml" ] || cat > "$capivaraos_xfconf/xfce4-screensaver.xml" << FOE
+<?xml version="1.0" encoding="UTF-8"?>
+
+<channel name="xfce4-screensaver" version="1.0">
+  <property name="lock" type="empty">
+    <property name="enabled" type="bool" value="false"/>
+  </property>
+</channel>
+FOE
+[ -e "$capivaraos_xfconf/xfce4-power-manager.xml" ] || cat > "$capivaraos_xfconf/xfce4-power-manager.xml" << FOE
+<?xml version="1.0" encoding="UTF-8"?>
+
+<channel name="xfce4-power-manager" version="1.0">
+  <property name="xfce4-power-manager" type="empty">
+    <property name="lock-screen-suspend-hibernate" type="bool" value="false"/>
+  </property>
+</channel>
+FOE
+[ -e "$capivaraos_xfconf/xfce4-session.xml" ] || cat > "$capivaraos_xfconf/xfce4-session.xml" << FOE
+<?xml version="1.0" encoding="UTF-8"?>
+
+<channel name="xfce4-session" version="1.0">
+  <property name="shutdown" type="empty">
+    <property name="LockScreen" type="bool" value="false"/>
+  </property>
+</channel>
+FOE
+unset capivaraos_xfconf
+EXTRAEOF
+chmod 0644 /var/lib/livesys/livesys-session-extra
+
 %end
