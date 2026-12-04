@@ -15,7 +15,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR=/var/tmp/capivaraos-pup-repo
 RESULT_DIR=/var/tmp/capivaraos-pup-result
-ISO_NAME=CapivaraOS-Pup-2.0.0-x86_64.iso
+ISO_NAME=CapivaraOS-Pup-2.0.1-x86_64.iso
 # Name of the ISO until it passes the checks at the end.
 UNVERIFIED="UNVERIFIED-${ISO_NAME}"
 
@@ -27,14 +27,14 @@ if [ -e "${RESULT_DIR}/${ISO_NAME}" ]; then
     sudo mv -f "${RESULT_DIR}/${ISO_NAME}" "${RESULT_DIR}/${UNVERIFIED}"
 fi
 
-echo "==> 2/4: Construindo RPMs (capivaraos-branding + capivara-central + capivaraos-repos + capivaraos-upgrade)..."
+echo "==> 2/4: Building the RPMs (capivaraos-branding + capivara-central + capivaraos-repos + capivaraos-upgrade)..."
 "$SCRIPT_DIR/rpm/build-rpm.sh"
 "$SCRIPT_DIR/apps/capivara-central/rpm/build-rpm.sh"
 "$SCRIPT_DIR/rpm/build-rpm-repos.sh"
 "$SCRIPT_DIR/rpm/build-rpm-wallpapers.sh"
 "$SCRIPT_DIR/rpm/build-rpm-upgrade.sh"
 
-echo "==> 3/4: Criando repositório local em ${REPO_DIR}..."
+echo "==> 3/4: Creating the local repository in ${REPO_DIR}..."
 # ~/rpmbuild/RPMS/noarch/ holds the RPMs of every spin built on this machine.
 # A "capivaraos-branding-*.rpm" glob would take all of them, and dnf could then
 # pick another spin's package: the highest NEVRA wins.
@@ -57,7 +57,7 @@ for SPEC in "$SCRIPT_DIR/rpm/capivaraos-branding.spec" \
             "$SCRIPT_DIR/rpm/capivaraos-upgrade.spec"; do
     NEVRA=$(rpmspec -q --qf '%{name}-%{version}-%{release}.%{arch}\n' "$SPEC" | head -1)
     RPM_FILE="$HOME/rpmbuild/RPMS/noarch/${NEVRA}.rpm"
-    [ -f "$RPM_FILE" ] || { echo "ERRO: RPM esperado não encontrado: ${RPM_FILE}" >&2; exit 1; }
+    [ -f "$RPM_FILE" ] || { echo "ERROR: expected RPM not found: ${RPM_FILE}" >&2; exit 1; }
     cp -v "$RPM_FILE" "$REPO_DIR/"
     BUILT_RPMS+=("$REPO_DIR/${NEVRA}.rpm")
 done
@@ -69,7 +69,7 @@ done
 # Channel: "testing", unless COS_CONFIG_CHANNEL=stable is set.
 COS_CONFIG_CHANNEL="${COS_CONFIG_CHANNEL:-testing}"
 COS_CONFIG_URL="https://repo.capivaraos.org/pup/f45/x86_64/${COS_CONFIG_CHANNEL}/"
-echo "  baixando cos-config de ${COS_CONFIG_URL}"
+echo "  downloading cos-config from ${COS_CONFIG_URL}"
 _CC=$(mktemp -d)
 cat > "$_CC/cos-config.repo" <<EOF
 [cos-config-src]
@@ -82,16 +82,16 @@ dnf -q -y --setopt=reposdir="$_CC" --setopt=cachedir="$_CC/cache" \
     --disablerepo='*' --enablerepo=cos-config-src --releasever=45 \
     download --destdir="$_CC/out" cos-config
 COS_CONFIG_RPM=$(find "$_CC/out" -name 'cos-config-*.noarch.rpm' | sort -V | tail -1)
-[ -n "$COS_CONFIG_RPM" ] || { echo "ERRO: não consegui baixar o cos-config de ${COS_CONFIG_URL}" >&2; exit 1; }
+[ -n "$COS_CONFIG_RPM" ] || { echo "ERROR: could not download cos-config from ${COS_CONFIG_URL}" >&2; exit 1; }
 rpm --dbpath "$_CC/db" --import "$SCRIPT_DIR/keys/RPM-GPG-KEY-capivaraos"
 rpm --dbpath "$_CC/db" -K "$COS_CONFIG_RPM" | grep -q 'digests signatures OK$' \
-    || { echo "ERRO: assinatura inválida em $(basename "$COS_CONFIG_RPM"); não entra na ISO." >&2; exit 1; }
+    || { echo "ERROR: invalid signature on $(basename "$COS_CONFIG_RPM"); it is not added to the ISO." >&2; exit 1; }
 rm -f "$REPO_DIR"/cos-config-*.rpm
 cp -v "$COS_CONFIG_RPM" "$REPO_DIR/"
 rm -rf "$_CC"
 createrepo_c "$REPO_DIR"
 
-echo "==> 4/4: Gerando ISO com livemedia-creator (pode levar bastante tempo)..."
+echo "==> 4/4: Building the ISO with livemedia-creator (this can take a long time)..."
 sudo rm -rf "$RESULT_DIR"
 
 # anaconda (run through --no-virt/unshare) resolves "%include file.ks" against
@@ -108,14 +108,14 @@ sudo livemedia-creator --ks="$FLAT_KS" \
     --logfile="$LIVEMEDIA_LOG" \
     --project="CapivaraOS Pup 2" --make-iso --iso-only \
     --iso-name="$UNVERIFIED" \
-    --volid="CapivaraOS Pup 2.0.0" --variant="CapivaraOS Pup" \
+    --volid="CapivaraOS Pup 2.0.1" --variant="CapivaraOS Pup" \
     --releasever=45
 
 # -- The ISO must contain the Fedora updates ---------------------------------
 # Without this check, an ISO composed without the 'updates' repository would go
 # unnoticed. Compares the kernel in the ISO with the newest one in 'updates'.
 echo
-echo "==> Verificando se a ISO recebeu os updates do Fedora..."
+echo "==> Checking that the ISO has the Fedora updates..."
 ISO_KERNEL=$(grep -o "vmlinuz-[0-9][^ ']*" "$LIVEMEDIA_LOG" 2>/dev/null \
     | sed 's/vmlinuz-//; s/\.x86_64$//' | sort -V | tail -1)
 _TMPREPO=$(mktemp -d)
@@ -131,15 +131,15 @@ LATEST_KERNEL=$(dnf -q --setopt=reposdir="$_TMPREPO" --disablerepo='*' --enabler
 rm -rf "$_TMPREPO"
 
 if [ -z "$ISO_KERNEL" ]; then
-    echo "AVISO: não consegui extrair o kernel da ISO de ${LIVEMEDIA_LOG}; trava pulada." >&2
+    echo "WARNING: could not read the ISO kernel from ${LIVEMEDIA_LOG}; check skipped." >&2
 elif [ -z "$LATEST_KERNEL" ]; then
-    echo "AVISO: não consegui consultar o repo updates (rede?); trava pulada." >&2
+    echo "WARNING: could not query the updates repository (network?); check skipped." >&2
 elif [ "$ISO_KERNEL" != "$LATEST_KERNEL" ]; then
-    echo "ERRO: a ISO saiu com kernel ${ISO_KERNEL}, mas o repo updates tem ${LATEST_KERNEL}." >&2
-    echo "      O repo de updates NÃO foi aplicado — a ISO está DESATUALIZADA." >&2
+    echo "ERROR: the ISO has kernel ${ISO_KERNEL}, but the updates repository has ${LATEST_KERNEL}." >&2
+    echo "      The updates repository was not applied: the ISO is out of date." >&2
     exit 1
 else
-    echo "==> OK: ISO com kernel ${ISO_KERNEL} (bate com o repo updates)."
+    echo "==> OK: the ISO has kernel ${ISO_KERNEL}, the same as the updates repository."
 fi
 
 echo
@@ -155,4 +155,4 @@ sudo mv "${RESULT_DIR}/${UNVERIFIED}" "${RESULT_DIR}/${ISO_NAME}" || {
 }
 
 echo
-echo "==> Concluído! ISO em: ${RESULT_DIR}/${ISO_NAME}"
+echo "==> Done. ISO: ${RESULT_DIR}/${ISO_NAME}"

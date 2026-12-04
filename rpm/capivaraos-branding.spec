@@ -22,7 +22,7 @@ Version:        2.0.1
 # 2.x pre-releases follow the Fedora scheme "0.N.alphaN.<dist>.pup"
 # (0.1.alpha1, 0.2.alpha2, ...). NEVRA 2.0.0-0.1.alpha1 < 2.0.0-1, so dnf
 # never updates backwards. Development builds are labelled "preview".
-Release:        1%{?dist}.pup
+Release:        2%{?dist}.pup
 # Pre-release label (alphaN) in os-release, issue, issue.net and VARIANT. The
 # strings below use the conditional %%{?cos_label}: when the cos_label macro is
 # defined they read "Pup 2.0.0 (<value>, preview)"; otherwise "Pup 2.0.0".
@@ -30,7 +30,7 @@ Release:        1%{?dist}.pup
 # For a preview build, define the macro on a line right below Release, outside
 # a comment (rpm processes the directive even in a commented line), e.g.:
 # %%global cos_label alphaN
-Summary:        Identidade visual, wallpapers e branding padrão do CapivaraOS Pup 2.0.0%{?cos_label: (preview)}
+Summary:        Identidade visual, wallpapers e branding padrão do CapivaraOS Pup 2.0.1%{?cos_label: (preview)}
 
 License:        GPL-3.0-or-later AND LicenseRef-CapivaraOS-Trademark
 URL:            https://capivaraos.org
@@ -58,7 +58,7 @@ Requires:       capivaraos-wallpapers >= 2.0.0
 # active wallpaper is set through posttrans and /etc/skel instead.
 
 %description
-Pacote de identidade visual do CapivaraOS Pup 2.0.0%{?cos_label: (preview)}: o conjunto de
+Pacote de identidade visual do CapivaraOS Pup 2.0.1%{?cos_label: (preview)}: o conjunto de
 wallpapers da marca do CapivaraOS 2.x (moonlight/sunset/dev/comics/abstract),
 compartilhado com as demais spins (Marsh e Snout), padrão "Luar" (moonlight);
 conjunto de ícones "capivaraos-logo" e "capivaraos-full-logo", tema Plymouth de
@@ -797,14 +797,14 @@ systemctl --global enable capivaraos-update-notify.timer >/dev/null 2>&1 || true
 # escritos aqui (em vez de %files) para evitar conflito de arquivo no dnf.
 cat > %{_sysconfdir}/os-release << 'EOF'
 NAME="CapivaraOS"
-VERSION="Pup 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+VERSION="Pup 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 RELEASE_TYPE=stable
 ID=capivaraos
 ID_LIKE=fedora
 VERSION_ID=45
 VERSION_CODENAME=pup
 PLATFORM_ID="platform:f45"
-PRETTY_NAME="CapivaraOS Pup 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+PRETTY_NAME="CapivaraOS Pup 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 ANSI_COLOR="0;32"
 LOGO=capivaraos-full-logo
 CPE_NAME="cpe:/o:capivaraos:capivaraos:45"
@@ -817,17 +817,17 @@ REDHAT_BUGZILLA_PRODUCT="Fedora"
 REDHAT_BUGZILLA_PRODUCT_VERSION=45
 REDHAT_SUPPORT_PRODUCT="Fedora"
 REDHAT_SUPPORT_PRODUCT_VERSION=45
-VARIANT="Pup 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+VARIANT="Pup 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 VARIANT_ID=pup
 EOF
 
 cat > %{_sysconfdir}/issue << 'EOF'
-CapivaraOS Pup 2.0.0%{?cos_label: (%{cos_label}, preview)} \n \l
+CapivaraOS Pup 2.0.1%{?cos_label: (%{cos_label}, preview)} \n \l
 
 EOF
 
 cat > %{_sysconfdir}/issue.net << 'EOF'
-CapivaraOS Pup 2.0.0%{?cos_label: (%{cos_label}, preview)}
+CapivaraOS Pup 2.0.1%{?cos_label: (%{cos_label}, preview)}
 EOF
 
 # ── Reaplica os-release apos qualquer atualizacao futura do sistema ────────
@@ -851,14 +851,14 @@ EOF
 grep -q '^NAME="CapivaraOS"' %{_prefix}/lib/os-release 2>/dev/null && exit 0
 cat > %{_sysconfdir}/os-release << 'EOF'
 NAME="CapivaraOS"
-VERSION="Pup 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+VERSION="Pup 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 RELEASE_TYPE=stable
 ID=capivaraos
 ID_LIKE=fedora
 VERSION_ID=45
 VERSION_CODENAME=pup
 PLATFORM_ID="platform:f45"
-PRETTY_NAME="CapivaraOS Pup 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+PRETTY_NAME="CapivaraOS Pup 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 ANSI_COLOR="0;32"
 LOGO=capivaraos-full-logo
 CPE_NAME="cpe:/o:capivaraos:capivaraos:45"
@@ -871,17 +871,17 @@ REDHAT_BUGZILLA_PRODUCT="Fedora"
 REDHAT_BUGZILLA_PRODUCT_VERSION=45
 REDHAT_SUPPORT_PRODUCT="Fedora"
 REDHAT_SUPPORT_PRODUCT_VERSION=45
-VARIANT="Pup 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+VARIANT="Pup 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 VARIANT_ID=pup
 EOF
 
 cat > %{_sysconfdir}/issue << 'EOF'
-CapivaraOS Pup 2.0.0%{?cos_label: (%{cos_label}, preview)} \n \l
+CapivaraOS Pup 2.0.1%{?cos_label: (%{cos_label}, preview)} \n \l
 
 EOF
 
 cat > %{_sysconfdir}/issue.net << 'EOF'
-CapivaraOS Pup 2.0.0%{?cos_label: (%{cos_label}, preview)}
+CapivaraOS Pup 2.0.1%{?cos_label: (%{cos_label}, preview)}
 EOF
 
 for kver in $(ls /lib/modules 2>/dev/null); do
@@ -916,10 +916,14 @@ done
 %{_userunitdir}/capivaraos-update-notify.timer
 
 %changelog
+* Thu Dec 03 2026 CapivaraOS <contato@capivaraos.org> - 2.0.1-2.pup
+- Set the system version to 2.0.1 in os-release and issue.
+
 * Mon Nov 09 2026 CapivaraOS <contato@capivaraos.org> - 2.0.1-1.pup
-- Wallpapers movidos para o pacote capivaraos-wallpapers (PROD-187).
-- Nada muda na area de trabalho: mesmos wallpapers, mesmos caminhos, imagens
-  inalteradas. O dnf instala os dois pacotes na mesma transacao.
+- Move the wallpapers to the capivaraos-wallpapers package.
+- Nothing changes on the desktop: same wallpapers, same paths, unchanged
+  images. dnf installs both packages in the same transaction.
+
 * Tue Nov 04 2026 CapivaraOS Project <capivaraos-bot@users.noreply.github.com> - 2.0.0-1
 - Corte de RELEASE ESTAVEL do 2.0 (PROD-182): os-release/issue/issue.net/VARIANT
   e Summary/description agora "CapivaraOS Pup 2.0.0" limpo -- o rotulo de
