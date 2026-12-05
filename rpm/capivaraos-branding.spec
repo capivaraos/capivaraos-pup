@@ -22,7 +22,7 @@ Version:        2.0.1
 # 2.x pre-releases follow the Fedora scheme "0.N.alphaN.<dist>.pup"
 # (0.1.alpha1, 0.2.alpha2, ...). NEVRA 2.0.0-0.1.alpha1 < 2.0.0-1, so dnf
 # never updates backwards. Development builds are labelled "preview".
-Release:        2%{?dist}.pup
+Release:        3%{?dist}.pup
 # Pre-release label (alphaN) in os-release, issue, issue.net and VARIANT. The
 # strings below use the conditional %%{?cos_label}: when the cos_label macro is
 # defined they read "Pup 2.0.0 (<value>, preview)"; otherwise "Pup 2.0.0".
@@ -830,6 +830,20 @@ cat > %{_sysconfdir}/issue.net << 'EOF'
 CapivaraOS Pup 2.0.1%{?cos_label: (%{cos_label}, preview)}
 EOF
 
+# Put the new version in the boot menu titles. kernel-install takes each
+# entry's title from os-release when that kernel is installed, so a kernel
+# installed earlier in the same update keeps the previous version. Only the
+# text after "(<kernel>) " in our own titles changes: the options line, the
+# default entry and the initramfs files are left as they are.
+(
+    . %{_sysconfdir}/os-release || exit 0
+    v=${VERSION//\\/\\\\}; v=${v//&/\\&}; v=${v//|/\\|}
+    for f in /boot/loader/entries/*.conf; do
+        [ -f "$f" ] || continue
+        sed -i "s|^\\(title CapivaraOS ([^)]*)\\) .*|\\1 ${v}|" "$f"
+    done
+) || true
+
 # ── Reaplica os-release apos qualquer atualizacao futura do sistema ────────
 # Ver justificativa detalhada no spec da spin KDE (mesmo mecanismo: garante
 # que o titulo GRUB/BLS de kernels novos nao volte a "Fedora Linux").
@@ -916,6 +930,10 @@ done
 %{_userunitdir}/capivaraos-update-notify.timer
 
 %changelog
+* Sat Dec 05 2026 CapivaraOS <contato@capivaraos.org> - 2.0.1-3.pup
+- Put the new version in the boot menu titles at the end of an update.
+  Before, they kept the previous version until the next kernel update.
+
 * Thu Dec 03 2026 CapivaraOS <contato@capivaraos.org> - 2.0.1-2.pup
 - Set the system version to 2.0.1 in os-release and issue.
 
